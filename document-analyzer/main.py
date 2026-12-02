@@ -13,7 +13,7 @@ chunks = pickle.load(open("chunks.pkl","rb"))
 
 query = input("Ask a question: ")
 
-def retrieve(query,top_k = 3):
+def retrieve(query,top_k = 6):
     query_emb =  model.encode(query)
     query_emb = query_emb.reshape(1,-1)
     distances,indices = index.search(query_emb,top_k)
@@ -21,10 +21,14 @@ def retrieve(query,top_k = 3):
     return distances[0],indices[0]
 
 distances,results = retrieve(query)
+pairs = [[query,chunks[idx]]for idx in results]
+scores = reranker.predict(pairs)
+print(scores)
 context = ""
 
 for distance, idx in zip(distances, results):
-    context += chunks[idx] + "\n\n"
+    if id != -1:
+        context += chunks[idx] + "\n\n"
 
 prompt = f"""
 Use only the information provided in the context below to answer the question.
